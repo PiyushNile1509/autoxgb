@@ -1,7 +1,26 @@
-"""Regression tests for StorageBackend listing IDs containing .json or .pkl."""
+"""Regression tests for storage keys and listed IDs."""
+
+from pathlib import PureWindowsPath
 
 from autoxgb.storage.base import StorageConfig
 from autoxgb.storage.local import LocalStorage
+
+
+def test_list_filters_windows_paths_with_forward_slash_prefix(tmp_path, monkeypatch):
+    class WindowsListingPath(PureWindowsPath):
+        def exists(self):
+            return self == PureWindowsPath("store/pipelines")
+
+        def rglob(self, pattern):
+            return iter([self / "daily.json", self / "weekly.json"])
+
+        def is_file(self):
+            return True
+
+    storage = LocalStorage(StorageConfig(base_path=str(tmp_path)))
+    monkeypatch.setattr(storage, "base_path", WindowsListingPath("store"))
+
+    assert storage.list(prefix="pipelines/daily") == ["pipelines/daily.json"]
 
 
 def test_list_preserves_embedded_suffixes(tmp_path):

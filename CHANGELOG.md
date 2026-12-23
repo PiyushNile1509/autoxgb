@@ -193,6 +193,8 @@ package and the command stay `autoxgb`.
 - `Config.from_file` raises a clear `ValueError` when the file does not hold a mapping of settings,
   instead of a `TypeError` about `**`. Empty YAML and JSON `null` both load default settings (#537).
 - Storage `list_pipelines`, `list_models` and `list_runs` return ids that contain `.json` or `.pkl` unchanged, instead of cutting those letters out of the middle (#534).
+- `LocalStorage.list` returns keys with `/` on every platform, so listing pipelines,
+  models and runs works on Windows (#545).
 - `PipelineEngine` feature-engineering steps build date features from text date columns instead of encoding them as categories first, which made every date 1970-01-01.
 - `PipelineEngine` preprocess steps apply `max_missing_ratio` before filling missing values, so columns with too many gaps are dropped instead of always kept.
 - `PipelineEngine` preprocess steps fill missing values in `float32`, `int32` and nullable numeric columns with the requested mean, median or zero instead of the mode.
